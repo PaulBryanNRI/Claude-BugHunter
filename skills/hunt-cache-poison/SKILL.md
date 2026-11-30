@@ -106,7 +106,7 @@ X-HTTP-Method-Override
    - `GET /affiliate-link/target.js`
    Check if the server returns dynamic content AND the cache stores it.
 
-5. **Test for DoS via cache poisoning.** Send a request with a header that causes a 4xx/5xx error and check if that error response gets cached:
+5. **Test for DoS via cache poisoning.** Send a request with a header that causes a 4xx/5xx error and check if that error response gets cached. Always do this under a cache-buster key (`?cb=<random>`), never the real URL — a poisoned error on a shared asset breaks it for every real user until the TTL expires:
    - Malformed `Host` header
    - `X-Forwarded-Host` pointing to an invalid host
    - Oversized headers that trigger backend errors
@@ -115,7 +115,7 @@ X-HTTP-Method-Override
    - `GET /page?utm_source="><script>alert(1)</script>`
    Check if the param is reflected and cached for clean requests to `/page`.
 
-7. **Validate cache storage.** After sending a potentially poisoned request, immediately request the same URL WITHOUT the malicious header from a different IP or incognito session. If you receive the poisoned response — it's confirmed.
+7. **Validate cache storage.** After sending a potentially poisoned request, immediately request the same URL WITHOUT the malicious header from a different IP or incognito session. If you receive the poisoned response — it's confirmed. Validate on the same cache-buster URL (`/page?cb=<random>`): a second client receiving the poison there proves shared storage without poisoning the key real users hit. Only touch the real key with the program's explicit, coordinated go-ahead.
 
 8. **Measure cache TTL.** Check `Cache-Control: max-age` and `Age` to understand how long the poison persists and whether it's exploitable before expiry.
 
@@ -161,10 +161,12 @@ curl -s -H "X-Forwarded-Host: canary.attacker.com" \
 
 **DoS via poisoned error response:**
 ```bash
+# Throwaway key only — poisoning the real /js/app.js breaks it for every user.
+CB=$RANDOM$RANDOM
 curl -s -H "X-Forwarded-Host: aaaaaaaaaaa.invalid" \
-  "https://target.com/js/app.js" -I
-# Check if next clean request returns error
-curl -s -I "https://target.com/js/app.js" | grep "HTTP/"
+  "https://target.com/js/app.js?cb=$CB" -I
+# Check if next clean request (ideally from a second client) returns error
+curl -s -I "https://target.com/js/app.js?cb=$CB" | grep "HTTP/"
 ```
 
 **Grep patterns in Burp/ZAP response history:**

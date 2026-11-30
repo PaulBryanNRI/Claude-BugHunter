@@ -25,7 +25,7 @@ Source map exposing TypeScript source = see all API routes, auth logic, secrets.
 
 ```bash
 # These 10 requests take <30 seconds and often yield Critical findings
-for PATH in \
+for URL_PATH in \
   "/.env" \
   "/.env.production" \
   "/.env.local" \
@@ -36,9 +36,9 @@ for PATH in \
   "/openapi.json" \
   "/api/openapi.json" \
   "/api-docs"; do
-  STATUS=$(curl -s -o /tmp/sl_test -w "%{http_code}" "https://$TARGET$PATH")
+  STATUS=$(curl -s -o /tmp/sl_test -w "%{http_code}" "https://$TARGET$URL_PATH")
   if [ "$STATUS" = "200" ]; then
-    echo "[+] HIT: https://$TARGET$PATH"
+    echo "[+] HIT: https://$TARGET$URL_PATH"
     head -5 /tmp/sl_test
     echo "---"
   fi
@@ -132,10 +132,10 @@ SWAGGER_PATHS=(
   "/graphql/schema.json"
 )
 
-for PATH in "${SWAGGER_PATHS[@]}"; do
-  STATUS=$(curl -s -o /tmp/swagger_test -w "%{http_code}" "https://$TARGET$PATH")
+for URL_PATH in "${SWAGGER_PATHS[@]}"; do
+  STATUS=$(curl -s -o /tmp/swagger_test -w "%{http_code}" "https://$TARGET$URL_PATH")
   if [ "$STATUS" = "200" ]; then
-    echo "[+] Found: https://$TARGET$PATH"
+    echo "[+] Found: https://$TARGET$URL_PATH"
     # Extract all API paths from swagger
     python3 -c "
 import sys, json
@@ -194,10 +194,10 @@ DEBUG_PATHS=(
   "/Dockerfile" "/docker-compose.yml" "/.dockerenv"
 )
 
-for PATH in "${DEBUG_PATHS[@]}"; do
-  STATUS=$(curl -s -o /tmp/debug_test -w "%{http_code}" "https://$TARGET$PATH")
+for URL_PATH in "${DEBUG_PATHS[@]}"; do
+  STATUS=$(curl -s -o /tmp/debug_test -w "%{http_code}" "https://$TARGET$URL_PATH")
   if [ "$STATUS" = "200" ]; then
-    echo "[+] Found: https://$TARGET$PATH ($STATUS, $(wc -c < /tmp/debug_test) bytes)"
+    echo "[+] Found: https://$TARGET$URL_PATH ($STATUS, $(wc -c < /tmp/debug_test) bytes)"
     head -3 /tmp/debug_test
     echo "---"
   fi

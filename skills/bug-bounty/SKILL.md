@@ -261,7 +261,7 @@ ffuf -w subs.txt -u https://FUZZ.target.com -ac
 ```
 
 ## AI-Assisted Tools
-- **strix** (usestrix.com) -- open-source AI scanner for automated initial sweep
+- **strix** (usestrix.com) -- open-source AI scanner for automated initial sweep. It sends target URLs, responses and any auth you give it to its configured LLM provider; check the program allows third-party processing first
 
 ---
 
@@ -1207,7 +1207,8 @@ After clicking reset link, if page loads external resources -> token in Referer 
 ### Path 3: Predictable / Weak Reset Tokens
 ```bash
 # If token < 16 hex chars or numeric only -> brute-forceable
-ffuf -u "https://target.com/reset?token=FUZZ" -w <(seq -w 000000 999999) -fc 404 -t 50
+# 10^6 requests: only if the program permits brute force. Respect its rate limit (-rate), stop at lockout/429.
+ffuf -u "https://target.com/reset?token=FUZZ" -w <(seq -w 000000 999999) -fc 404 -t 10 -rate 50
 ```
 
 ### Path 4: Token Not Expiring / Reuse

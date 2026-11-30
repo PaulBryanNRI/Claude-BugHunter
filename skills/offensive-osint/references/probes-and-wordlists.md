@@ -482,32 +482,32 @@ curl -sk -m 15 -X POST "$H" \
 
 ```bash
 # Postman PMAK
-curl -sk -m 10 -H "X-Api-Key: PMAK-..." https://api.getpostman.com/me | jq .
+curl -s -m 10 -H "X-Api-Key: PMAK-..." https://api.getpostman.com/me | jq .
 
 # AWS (use boto3 instead of curl — pre-signing complexity)
 python3 -c "import boto3; print(boto3.client('sts', aws_access_key_id='AKIA...', aws_secret_access_key='...').get_caller_identity())"
 
 # GitHub PAT (note scope header)
-curl -sk -m 10 -H "Authorization: token ghp_..." https://api.github.com/user -D /tmp/h | jq -r '.login,.email'
+curl -s -m 10 -H "Authorization: token ghp_..." https://api.github.com/user -D /tmp/h | jq -r '.login,.email'
 grep -i 'X-OAuth-Scopes' /tmp/h
 
 # Slack
-curl -sk -m 10 -H "Authorization: Bearer xoxb-..." -X POST https://slack.com/api/auth.test | jq .
+curl -s -m 10 -H "Authorization: Bearer xoxb-..." -X POST https://slack.com/api/auth.test | jq .
 
 # Anthropic (read-only validation)
-curl -sk -m 10 -H "x-api-key: sk-ant-..." -H "anthropic-version: 2023-06-01" https://api.anthropic.com/v1/models | jq '.data | length'
+curl -s -m 10 -H "x-api-key: sk-ant-..." -H "anthropic-version: 2023-06-01" https://api.anthropic.com/v1/models | jq '.data | length'
 
 # OpenAI
-curl -sk -m 10 -H "Authorization: Bearer sk-..." https://api.openai.com/v1/models | jq '.data | length'
+curl -s -m 10 -H "Authorization: Bearer sk-..." https://api.openai.com/v1/models | jq '.data | length'
 
 # npm
-curl -sk -m 10 -H "Authorization: Bearer npm_..." https://registry.npmjs.org/-/whoami | jq .
+curl -s -m 10 -H "Authorization: Bearer npm_..." https://registry.npmjs.org/-/whoami | jq .
 
 # Atlassian (account)
-curl -sk -m 10 -u "email:ATATT3xFfGF0_..." https://your-domain.atlassian.net/rest/api/3/myself | jq .
+curl -s -m 10 -u "email:ATATT3xFfGF0_..." https://your-domain.atlassian.net/rest/api/3/myself | jq .
 
 # DataDog (API + APP key both required)
-curl -sk -m 10 -H "DD-API-KEY: ..." -H "DD-APPLICATION-KEY: ..." https://api.datadoghq.com/api/v1/validate | jq .
+curl -s -m 10 -H "DD-API-KEY: ..." -H "DD-APPLICATION-KEY: ..." https://api.datadoghq.com/api/v1/validate | jq .
 ```
 
 **Bulk webapp triage (httpx, faster than curl loop):**

