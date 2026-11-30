@@ -242,7 +242,7 @@ prips 203.0.113.0/22 | xargs -I {} -P 50 sh -c 'PTR=$(dig +short -x {}); [ -n "$
 
 **Mass DNS approach (better for large ranges):**
 ```bash
-# zdns: install via go install github.com/zmap/zdns/cmd/zdns@latest
+# zdns: install via go install github.com/zmap/zdns/cmd/zdns@v1.1.0
 prips 203.0.113.0/22 | zdns PTR
 ```
 

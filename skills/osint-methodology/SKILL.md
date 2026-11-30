@@ -1235,7 +1235,7 @@ Certificates often get re-issued with the same SAN list across origin and CDN. S
 
 - crt.sh `?q=%.<target.com>&exclude=expired` — find certs with the target's domain in SAN.
 - Cross-reference issued certs against current CDN-fronted cert. The "extra" cert (not the CDN one) often points to origin via its CN/SAN.
-- Tools like `cero` (`go install github.com/glebarez/cero@latest`) crawl IPs and pull certs; correlate IPs whose certs include the target's hostname.
+- Tools like `cero` (`go install github.com/glebarez/cero@v1.3.0`) crawl IPs and pull certs; correlate IPs whose certs include the target's hostname.
 
 ### 27.3 Favicon hash + JARM origin clustering
 

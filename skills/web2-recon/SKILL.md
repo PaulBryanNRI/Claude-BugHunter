@@ -429,7 +429,7 @@ Priority 5: Admin/debug endpoints → auth bypass candidates
 
 ## Toolchain fallback (when `dnsx` / `httpx` crash)
 
-The projectdiscovery Go binaries (`dnsx`, `httpx`, `naabu`) occasionally `SIGSEGV` on macOS arm64 due to a cgo / system-resolver interaction. The crash signature is identical regardless of install method — both `brew install` and `go install github.com/projectdiscovery/<tool>@latest` produce binaries that segfault at the same address. Smoke-test once before relying on them in a real engagement:
+The projectdiscovery Go binaries (`dnsx`, `httpx`, `naabu`) occasionally `SIGSEGV` on macOS arm64 due to a cgo / system-resolver interaction. The crash signature is identical regardless of install method — both `brew install` and `go install github.com/projectdiscovery/<tool>@<pinned-version>` produce binaries that segfault at the same address. Smoke-test once before relying on them in a real engagement:
 
 ```bash
 dnsx -version   # if SIGSEGV: use the dig fallback below

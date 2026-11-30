@@ -513,7 +513,7 @@ curl -sk -m 10 -H "DD-API-KEY: ..." -H "DD-APPLICATION-KEY: ..." https://api.dat
 **Bulk webapp triage (httpx, faster than curl loop):**
 
 ```bash
-# Install: go install github.com/projectdiscovery/httpx/cmd/httpx@latest
+# Install: go install github.com/projectdiscovery/httpx/cmd/httpx@v1.12.0
 echo "target.example" | httpx -sc -title -tech-detect -web-server -ip -cdn -follow-redirects
 
 # With probe list

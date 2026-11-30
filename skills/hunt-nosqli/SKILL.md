@@ -115,11 +115,11 @@ done
 ### Phase 5 — Automation
 ```bash
 # nosqlmap
-pip3 install nosqlmap
-nosqlmap -u "https://$TARGET/api/login" --attack 1
+# The PyPI `nosqlmap` name is quarantined (not the author's) — clone at a pinned commit.
+# Upstream is Python 2.7; run it via its Dockerfile. CLI flags (--attack/--victim/--uri/…) are in its README.
+git clone https://github.com/codingo/NoSQLMap && git -C NoSQLMap checkout 5a6dc7a0477345a424bc66f76cb7a2634c61a3af
+python2 NoSQLMap/nosqlmap.py --attack 2 --victim "$TARGET" --https ON --webPort 443 --uri /api/login
 
-# nosqlmap data extraction
-nosqlmap -u "https://$TARGET/api/login" --attack 2
 ```
 
 ### Phase 6 — Redis via SSRF

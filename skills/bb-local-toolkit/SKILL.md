@@ -188,18 +188,20 @@ Client -> CDN -> Load Balancer -> App Server -> Database
 | interactsh-client | OOB callbacks |
 
 ## Tools to Install When Needed
+Install from the author's repo at the pinned commit. Several of these tools' PyPI names are quarantined or held by third parties (paramspider, cloud_enum, xsstrike, secretfinder) — never `pip install` them by bare name.
+
 | Tool | Use | Install |
 |------|-----|---------|
 | arjun | Hidden parameter discovery | `pip3 install arjun` |
-| paramspider | URL parameter mining | `pip3 install paramspider` |
-| kiterunner | API endpoint brute | `go install github.com/assetnote/kiterunner/cmd/kr@latest` |
-| cloudenum | Cloud asset enumeration | `pip3 install cloud_enum` |
+| paramspider | URL parameter mining | `pip3 install "git+https://github.com/devanshbatham/ParamSpider@c44bdaae54789b237028e309b603d1aa5ad52e5e"` |
+| kiterunner | API endpoint brute | `go install github.com/assetnote/kiterunner/cmd/kr@v1.0.2` |
+| cloudenum | Cloud asset enumeration | `pip3 install "git+https://github.com/initstring/cloud_enum@21af4f9b0899bebb8f0b6dd4c0839eec33d2bb19"` |
 | trufflehog | Secret scanning | `brew install trufflehog` |
 | gitleaks | Secret scanning | `brew install gitleaks` |
-| XSStrike | Advanced XSS scanner | `pip3 install xsstrike` |
-| SecretFinder | JS secret extraction | `pip3 install secretfinder` |
+| XSStrike | Advanced XSS scanner | `git clone https://github.com/s0md3v/XSStrike && git -C XSStrike checkout ab27955d367432f944d8f29897e09c15356e76f7 && pip3 install -r XSStrike/requirements.txt` (run `python3 XSStrike/xsstrike.py`) |
+| SecretFinder | JS secret extraction | `git clone https://github.com/m4ll0k/SecretFinder && git -C SecretFinder checkout d06119dedd9c1505137d1ec4792d5d5b65c7425d && pip3 install -r SecretFinder/requirements.txt` (run `python3 SecretFinder/SecretFinder.py`) |
 | sqlmap | SQL injection | `pip3 install sqlmap` |
-| subzy | Subdomain takeover | `go install github.com/LukaSikic/subzy@latest` |
+| subzy | Subdomain takeover | `go install github.com/LukaSikic/subzy@v1.2.1` |
 
 ## Static Analysis (Semgrep Quick Audit)
 ```bash

@@ -366,7 +366,11 @@ For the report:
 ## Tooling
 
 ```bash
-pip install --break-system-packages msftrecon o365spray  # may need to clone msftrecon from GitHub
+# Install from the authors' repos at pinned commits, in a venv. The PyPI `msftrecon` and
+# `o365spray` names are held by a third party, not the tool authors.
+python3 -m venv ~/.venvs/m365 && . ~/.venvs/m365/bin/activate
+pip install "git+https://github.com/Arcanum-Sec/msftrecon@fd6d66304eb0166e80ad875b98e3fd113d446c62" \
+            "git+https://github.com/0xZDH/o365spray@28d8d1b18ca98030f2c140f16a2ed3b41018525b"
 brew install pandoc                                       # for report generation
 go install -v github.com/projectdiscovery/...             # PD toolkit for general recon
 ```

