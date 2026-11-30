@@ -143,7 +143,7 @@ Chrome DevTools → Network tab → right-click anywhere in the request list →
 
 ### 4.2 Sanitize before attaching
 
-Use `jq` to strip sensitive headers. Save this as a shell function or one-liner you can re-use:
+Use `jq` to strip secrets. Tokens don't only live in the `Cookie`/`Authorization` headers: they also sit in custom headers (`X-Api-Key`, `X-Auth-Token`, `X-Amz-Security-Token`), query strings (`?access_token=`, reset codes), request bodies (login passwords, `client_secret`, `refresh_token`), response bodies (the JWT your login or `/oauth/token` call returned) and redirect URLs. The filter below scrubs all of them. Save it as a shell function you can re-use:
 
 ```bash
 sanitize_har() {
@@ -151,21 +151,35 @@ sanitize_har() {
   local output="${1%.har}.sanitized.har"
 
   jq '
+    def secret_name: ascii_downcase
+      | test("^(cookie|set-cookie|code|sig|signature)$|token|secret|session|passw|auth|api[-_]?key|apikey|credential");
+    def scrub: if type == "string" then
+        gsub("eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]*"; "<REDACTED-JWT>")
+      | gsub("(?<s>[Bb]earer|[Bb]asic) +[A-Za-z0-9._~+/=-]+"; "\(.s) <REDACTED>")
+      | gsub("(?<k>(?i:[a-z_]*(token|secret|passw(or)?d|api_?key|session[a-z_]*)|code))(?<sep>\"?\\s*[:=]\\s*\"?)[^\"&,;\\s}]+"; "\(.k)\(.sep)<REDACTED>")
+      else . end;
+    def scrub_pairs: map(if (.name | secret_name) then .value = "<REDACTED>" else .value |= scrub end);
     .log.entries |= map(
-      (.request.headers |= map(
-        if .name | ascii_downcase | IN("cookie", "authorization", "x-csrf-token") then .value = "<REDACTED>" else . end
-      )) |
-      (.response.headers |= map(
-        if .name | ascii_downcase | IN("set-cookie") then .value = "<REDACTED>" else . end
-      )) |
-      (.request.cookies |= map(.value = "<REDACTED>")) |
-      (.response.cookies |= map(.value = "<REDACTED>"))
+      .request.headers  |= scrub_pairs
+      | .response.headers |= scrub_pairs
+      | .request.cookies  |= map(.value = "<REDACTED>")
+      | .response.cookies |= map(.value = "<REDACTED>")
+      | .request.queryString |= scrub_pairs
+      | .request.url |= scrub
+      | .response.redirectURL |= scrub
+      | if .request.postData then
+          .request.postData.text |= scrub
+          | if .request.postData.params then .request.postData.params |= scrub_pairs else . end
+        else . end
+      | if .response.content.text then .response.content.text |= scrub else . end
     )
   ' "$input" > "$output"
 
   echo "Sanitized: $output"
 }
 ```
+
+Base64-encoded bodies (`"encoding": "base64"`) aren't decoded by this filter; drop them (`del(.response.content.text)`) or decode and re-check them by hand.
 
 Usage:
 
@@ -177,11 +191,14 @@ sanitize_har /path/to/exported.har
 ### 4.3 Verify before attaching
 
 ```bash
-# Check that no Cookie or Authorization values are leaking
-grep -i 'authn\|"cookie"\|authorization' /path/to/exported.sanitized.har | head -20
+# Check that no cookie, bearer, JWT or token values are leaking
+grep -iE 'eyJ[A-Za-z0-9_-]{8,}\.|bearer [a-z0-9]|(access|refresh|id)_token"?\s*[:=]\s*"?[^"<]|client_secret|password"?\s*[:=]\s*"?[^"<]' \
+  /path/to/exported.sanitized.har | head -20
+# And grep for the literal values you know you used (session cookie, API key, test password):
+grep -F "$MY_SESSION_COOKIE" /path/to/exported.sanitized.har && echo "LEAK"
 ```
 
-If you see your real cookie value in the output, the sanitization missed something — fix the jq filter for that specific field name.
+If you see a real secret in the output, the sanitization missed something — extend the jq filter for that field name and re-run.
 
 ### 4.4 Remove other-user PII (if applicable)
 

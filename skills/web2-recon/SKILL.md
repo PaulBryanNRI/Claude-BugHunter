@@ -15,8 +15,11 @@ Full asset discovery from nothing to a prioritized URL list ready for hunting.
 ```bash
 # 1. Set your Chaos API key (get free key at chaos.projectdiscovery.io)
 export CHAOS_API_KEY="your-key-here"
-# Add to ~/.zshrc or ~/.bashrc for persistence:
-echo 'export CHAOS_API_KEY="your-key-here"' >> ~/.zshrc
+# For persistence, keep keys in a private env file rather than your shell rc (rc files get
+# synced, backed up and shared in dotfile repos):
+install -m 600 /dev/null ~/.config/bughunter.env
+echo 'export CHAOS_API_KEY="your-key-here"' >> ~/.config/bughunter.env
+echo '[ -f ~/.config/bughunter.env ] && . ~/.config/bughunter.env' >> ~/.zshrc
 
 # 2. Update nuclei templates (run weekly)
 nuclei -update-templates
@@ -429,7 +432,7 @@ Priority 5: Admin/debug endpoints → auth bypass candidates
 
 ## Toolchain fallback (when `dnsx` / `httpx` crash)
 
-The projectdiscovery Go binaries (`dnsx`, `httpx`, `naabu`) occasionally `SIGSEGV` on macOS arm64 due to a cgo / system-resolver interaction. The crash signature is identical regardless of install method — both `brew install` and `go install github.com/projectdiscovery/<tool>@latest` produce binaries that segfault at the same address. Smoke-test once before relying on them in a real engagement:
+The projectdiscovery Go binaries (`dnsx`, `httpx`, `naabu`) occasionally `SIGSEGV` on macOS arm64 due to a cgo / system-resolver interaction. The crash signature is identical regardless of install method — both `brew install` and `go install github.com/projectdiscovery/<tool>@<pinned-version>` produce binaries that segfault at the same address. Smoke-test once before relying on them in a real engagement:
 
 ```bash
 dnsx -version   # if SIGSEGV: use the dig fallback below

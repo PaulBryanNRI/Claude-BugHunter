@@ -173,6 +173,7 @@ X-Cache headers revealing internal hostnames
 1. **Map all URL-input parameters** across the target: spider JS files for fetch calls, check all API docs, look for file-import, link-preview, webhook, image-proxy, and redirect features.
 
 2. **Set up an out-of-band detection server** using Burp Collaborator, interactsh, or `https://canarytokens.org` — you need a unique per-test DNS/HTTP callback domain.
+   Public OOB services (oast.pro/oast.fun, canarytokens.org, the default interactsh servers) are run by third parties who can read every callback. Send them **only a random per-test nonce** to prove the connection happened. Anything else — response bodies, cloud-metadata output, tokens, credentials — must go only to a receiver you host yourself (self-hosted `interactsh-server`, private Collaborator), or not leave the target at all.
 
 3. **Send your callback URL as the parameter value first** (blind SSRF check before anything else):
    ```
@@ -199,7 +200,7 @@ X-Cache headers revealing internal hostnames
 
 7. **Test JavaScript-execution contexts** (headless browsers, PDF renderers):
    - Inject `<script>` tags that make `XMLHttpRequest` or `fetch()` calls to internal services
-   - Exfil via DNS: encode response data in subdomain of your callback domain
+   - Exfil via DNS: encode response data in subdomain of your callback domain (self-hosted receiver only — never a public OOB service; see step 2)
 
 8. **Enumerate the internal network** using timing differences and error message variations:
    - Port scan via response time (`connection refused` vs timeout)

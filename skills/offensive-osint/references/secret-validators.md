@@ -6,6 +6,8 @@
 
 Use these to confirm a discovered credential is live. **Read-only, never destructive.** Tag every validation with `detectability` and `checked_at` (UTC).
 
+**Never add `-k`/`--insecure` to a validator call.** These requests carry a live credential to a well-known provider host; with certificate checks off, anyone intercepting the connection captures the credential. `-k` is only for probing target hosts with self-signed certs.
+
 ### 23.1 Postman API Key (PMAK-*)
 
 ```
@@ -189,23 +191,23 @@ TOKEN="ghp_..."
 H="Authorization: token $TOKEN"
 
 # Scopes already captured from X-OAuth-Scopes header
-curl -sk -m 10 -I -H "$H" https://api.github.com/user | grep -i 'X-OAuth-Scopes'
+curl -s -m 10 -I -H "$H" https://api.github.com/user | grep -i 'X-OAuth-Scopes'
 
 # All repos accessible (own + collaborator + org member)
-curl -sk -m 10 -H "$H" "https://api.github.com/user/repos?affiliation=owner,collaborator,organization_member&per_page=100"
+curl -s -m 10 -H "$H" "https://api.github.com/user/repos?affiliation=owner,collaborator,organization_member&per_page=100"
 
 # Org memberships
-curl -sk -m 10 -H "$H" "https://api.github.com/user/orgs"
+curl -s -m 10 -H "$H" "https://api.github.com/user/orgs"
 
 # Per-org: members, repos, secrets (secrets endpoint is metadata-only — names not values)
 ORG="<orgname>"
-curl -sk -m 10 -H "$H" "https://api.github.com/orgs/$ORG/members"
-curl -sk -m 10 -H "$H" "https://api.github.com/orgs/$ORG/repos?per_page=100"
-curl -sk -m 10 -H "$H" "https://api.github.com/orgs/$ORG/actions/secrets"   # requires admin:org
+curl -s -m 10 -H "$H" "https://api.github.com/orgs/$ORG/members"
+curl -s -m 10 -H "$H" "https://api.github.com/orgs/$ORG/repos?per_page=100"
+curl -s -m 10 -H "$H" "https://api.github.com/orgs/$ORG/actions/secrets"   # requires admin:org
 
 # Per-repo workflow secrets (metadata)
 REPO="<orgname/reponame>"
-curl -sk -m 10 -H "$H" "https://api.github.com/repos/$REPO/actions/secrets"
+curl -s -m 10 -H "$H" "https://api.github.com/repos/$REPO/actions/secrets"
 ```
 
 **Slack token — workspace enum:**
@@ -215,16 +217,16 @@ H="Authorization: Bearer $TOKEN"
 
 # auth.test already validated
 # Identity details
-curl -sk -m 10 -H "$H" -X POST "https://slack.com/api/users.identity" | jq .
+curl -s -m 10 -H "$H" -X POST "https://slack.com/api/users.identity" | jq .
 
 # What conversations can I see? (sweeping check; respects scope)
-curl -sk -m 10 -H "$H" -X POST "https://slack.com/api/conversations.list?types=public_channel,private_channel,mpim,im&limit=200" | jq '.channels[] | {id, name, is_private}'
+curl -s -m 10 -H "$H" -X POST "https://slack.com/api/conversations.list?types=public_channel,private_channel,mpim,im&limit=200" | jq '.channels[] | {id, name, is_private}'
 
 # Workspace info
-curl -sk -m 10 -H "$H" -X POST "https://slack.com/api/team.info" | jq .
+curl -s -m 10 -H "$H" -X POST "https://slack.com/api/team.info" | jq .
 
 # User list (only if scope includes users:read)
-curl -sk -m 10 -H "$H" -X POST "https://slack.com/api/users.list?limit=100" | jq '.members[] | {name, real_name, is_admin}'
+curl -s -m 10 -H "$H" -X POST "https://slack.com/api/users.list?limit=100" | jq '.members[] | {name, real_name, is_admin}'
 
 # DO NOT: chat.postMessage, files.upload, conversations.invite, etc.
 ```
@@ -267,24 +269,24 @@ PMAK="PMAK-..."
 H="X-Api-Key: $PMAK"
 
 # /me already done (validation)
-curl -sk -m 10 -H "$H" https://api.getpostman.com/me | jq '.user'
+curl -s -m 10 -H "$H" https://api.getpostman.com/me | jq '.user'
 
 # Workspaces
-curl -sk -m 10 -H "$H" https://api.getpostman.com/workspaces | jq '.workspaces[] | {id, name, type}'
+curl -s -m 10 -H "$H" https://api.getpostman.com/workspaces | jq '.workspaces[] | {id, name, type}'
 
 # Per-workspace collections
 WS="<workspace-id>"
-curl -sk -m 10 -H "$H" "https://api.getpostman.com/workspaces/$WS" | jq '.workspace.collections[]'
-curl -sk -m 10 -H "$H" "https://api.getpostman.com/workspaces/$WS" | jq '.workspace.environments[]'
+curl -s -m 10 -H "$H" "https://api.getpostman.com/workspaces/$WS" | jq '.workspace.collections[]'
+curl -s -m 10 -H "$H" "https://api.getpostman.com/workspaces/$WS" | jq '.workspace.environments[]'
 
 # Per-collection requests (where the secrets often live)
 COL="<collection-id>"
-curl -sk -m 10 -H "$H" "https://api.getpostman.com/collections/$COL" | jq '.collection.item[]'
+curl -s -m 10 -H "$H" "https://api.getpostman.com/collections/$COL" | jq '.collection.item[]'
 # Run secret catalog over the JSON
 
 # Environments (env vars often contain creds)
 ENV="<environment-id>"
-curl -sk -m 10 -H "$H" "https://api.getpostman.com/environments/$ENV" | jq '.environment.values[] | {key, value}'
+curl -s -m 10 -H "$H" "https://api.getpostman.com/environments/$ENV" | jq '.environment.values[] | {key, value}'
 ```
 
 **Anthropic API key — usage enum:**
@@ -294,10 +296,10 @@ H="x-api-key: $KEY"
 A="anthropic-version: 2023-06-01"
 
 # Models accessible
-curl -sk -m 10 -H "$H" -H "$A" https://api.anthropic.com/v1/models | jq '.data[] | .id'
+curl -s -m 10 -H "$H" -H "$A" https://api.anthropic.com/v1/models | jq '.data[] | .id'
 
 # Usage / quota (admin-scoped tokens only):
-curl -sk -m 10 -H "$H" -H "$A" https://api.anthropic.com/v1/organizations/usage_report | jq .
+curl -s -m 10 -H "$H" -H "$A" https://api.anthropic.com/v1/organizations/usage_report | jq .
 
 # DO NOT: send actual completion requests against organization budget
 ```
@@ -308,14 +310,14 @@ KEY="sk-..."
 H="Authorization: Bearer $KEY"
 
 # Models
-curl -sk -m 10 -H "$H" https://api.openai.com/v1/models | jq '.data | length'
+curl -s -m 10 -H "$H" https://api.openai.com/v1/models | jq '.data | length'
 
 # Org info (if key has org scope)
-curl -sk -m 10 -H "$H" https://api.openai.com/v1/organizations | jq .
+curl -s -m 10 -H "$H" https://api.openai.com/v1/organizations | jq .
 
 # Files / fine-tunes (sometimes contain training data with PII)
-curl -sk -m 10 -H "$H" https://api.openai.com/v1/files | jq .
-curl -sk -m 10 -H "$H" https://api.openai.com/v1/fine_tuning/jobs | jq .
+curl -s -m 10 -H "$H" https://api.openai.com/v1/files | jq .
+curl -s -m 10 -H "$H" https://api.openai.com/v1/fine_tuning/jobs | jq .
 ```
 
 **Generic key — provenance enum:**

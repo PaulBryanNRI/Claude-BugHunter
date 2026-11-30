@@ -46,7 +46,7 @@ curl -s --http2 -X POST "https://$TARGET/grpc.health.v1.Health/Check" \
 ## Phase 2 — Service Enumeration via Reflection
 
 ```bash
-brew install grpcurl   # or: go install github.com/fullstorydev/grpcurl/cmd/grpcurl@latest
+brew install grpcurl   # or: go install github.com/fullstorydev/grpcurl/cmd/grpcurl@v1.9.4
 
 # List services — -plaintext for h2c, -insecure for self-signed TLS, plain for valid TLS
 grpcurl -plaintext $TARGET:50051 list
@@ -196,7 +196,7 @@ The attack is NOT a load test. It opens streams (HEADERS) and immediately cancel
 #   https://kb.cert.org/vuls/id/421644
 #   https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/  (Cloudflare writeup)
 # Go PoC that sends HEADERS then immediate RST_STREAM in a tight loop:
-git clone https://github.com/secengjeff/rapidresetclient
+git clone https://github.com/secengjeff/rapidresetclient && git -C rapidresetclient checkout e3730f12be9b2d26f587dfa31325f36d4e0d9960
 cd rapidresetclient && go build -o rapidreset .
 # Detection-only: a SHORT, low-count burst, with permission, then STOP:
 ./rapidreset --help    # confirm current flags first, then a SMALL authorized burst, e.g.:

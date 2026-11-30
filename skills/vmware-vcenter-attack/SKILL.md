@@ -145,7 +145,9 @@ curl -skI "https://$TARGET/mob"
 # 401 → auth required (good for the defender)
 # 200 → MOB exposed → can browse VMs, hosts, datastores, sessions without credentials in some misconfigs
 
-# Auth'd MOB lets you walk the entire vSphere tree:
+# Auth'd MOB lets you walk the entire vSphere tree. With credentials attached, pin the
+# appliance cert (--cacert / --pinnedpubkey from the earlier unauthenticated probe)
+# instead of -k, and read the password from a netrc file, not argv/shell history:
 curl -sk -u 'administrator@vsphere.local:<pw>' "https://$TARGET/mob/?moid=ServiceInstance&doPath=content"
 ```
 

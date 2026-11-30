@@ -237,8 +237,9 @@ client-side auth bypass). See hunt-dom for exploitation depth.
 ## Automation (triage only — never the proof)
 ```bash
 # corsy — fast reflection/null/pre-domain checks
-pip3 install corsy
-corsy -u https://$TARGET -t 10 --headers "Cookie: $SESSION_COOKIE"
+# Install from source at a pinned commit; the PyPI `corsy` name is held by a third party.
+git clone https://github.com/s0md3v/Corsy && git -C Corsy checkout 2985ae24da524ba6905d36bfbadca7fe71a9f199 && pip3 install -r Corsy/requirements.txt
+python3 Corsy/corsy.py -u https://$TARGET -t 10 --headers "Cookie: $SESSION_COOKIE"
 
 # nuclei CORS templates
 nuclei -u https://$TARGET -t http/misconfiguration/cors/
