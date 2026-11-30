@@ -52,6 +52,8 @@ H1_SCRIPT = os.path.join(SCRIPT_DIR, "h1_reference.py")
 MAX_FINDINGS = 5000
 # Hard wall-clock cap for the HackerOne subprocess.
 H1_TIMEOUT_SEC = 60
+# Largest POST body accepted (pasted blobs are the biggest legitimate payload).
+MAX_BODY_BYTES = 10 * 1024 * 1024
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 
@@ -103,12 +105,18 @@ def run_scan_text(blob: str) -> dict:
     """Scan a pasted text blob."""
     if not blob.strip():
         return {"ok": False, "error": "Empty input."}
-    findings = list(scan_text(blob, source="<pasted>"))
+    findings: list[dict] = []
+    truncated = False
+    for hit in scan_text(blob, source="<pasted>"):
+        findings.append(hit)
+        if len(findings) >= MAX_FINDINGS:
+            truncated = True
+            break
     findings.sort(key=lambda f: (SEVERITY_ORDER.get(f["severity"], 9), f["line"]))
     return {
         "ok": True,
         "target": "<pasted>",
-        "truncated": False,
+        "truncated": truncated,
         "summary": _summarize(findings),
         "findings": findings,
     }
@@ -182,8 +190,16 @@ def _host_allowed(host_header, server_address):
     if not host_header:
         return False
     bind_host, port = server_address[0], server_address[1]
-    allowed = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}", f"{bind_host}:{port}"}
+    allowed = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+    # A wildcard bind (0.0.0.0 / ::) must never become an allowed Host: browsers
+    # route http://0.0.0.0:<port>/ to loopback ("0.0.0.0-day"), so whitelisting it
+    # would hand a malicious page the same file-read the guard exists to block.
+    if bind_host not in _WILDCARD_BINDS:
+        allowed.add(f"[{bind_host}]:{port}" if ":" in bind_host else f"{bind_host}:{port}")
     return host_header.strip().lower() in {a.lower() for a in allowed}
+
+
+_WILDCARD_BINDS = {"", "0.0.0.0", "::"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -254,6 +270,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802
         if not self._host_ok():
+            return
+        # Require a JSON content type. A cross-site page can only send one after a
+        # CORS preflight, which this server never approves, so this closes CSRF
+        # (a form/text-plain POST from any site the operator has open would
+        # otherwise reach /api/h1 and /api/scan with Host 127.0.0.1).
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            self._send_json({"ok": False, "error": "unsupported media type"}, status=415)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", 0) or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > MAX_BODY_BYTES:
+            self._send_json({"ok": False, "error": "request body too large"}, status=413)
             return
         body = self._read_json_body()
         try:
@@ -921,7 +952,7 @@ $('#h1Btn').onclick = async () => {
         const sev = (r.severity||'n/a').toLowerCase();
         const bounty = r.bounty!=null ? ('$'+r.bounty) : '—';
         return `<div class="h1card">
-          <a href="${esc(r.url||'#')}" target="_blank" rel="noopener">${esc(r.title||'(untitled)')}</a>
+          <a href="${esc(/^https?:\/\//i.test(r.url||'') ? r.url : '#')}" target="_blank" rel="noopener">${esc(r.title||'(untitled)')}</a>
           <div class="meta">
             <span class="badge ${['critical','high','medium','low'].includes(sev)?sev:'low'}">${esc(sev)}</span>
             <span>CWE: ${esc(r.cwe||'n/a')}</span>
